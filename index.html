@@ -121,7 +121,11 @@ input[type=search]{width:100%;background:var(--bg);color:var(--tx);border:1px so
  <input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1">
  <label class="l">Speaking pace <span class="val" id="rv">1.0x</span></label>
  <input type="range" id="rate" min="0.6" max="1.6" step="0.05" value="1">
- <label class="l" for="aud">Or upload a voiceover audio file</label>
+ <label class="l" for="alexSample">Alex · add your voice sample</label>
+ <p class="note">Upload the recording you confirmed permission to use. Alex will appear as a selectable audio option and can be used as the fixed narration track in your video. This does not create new spoken words from text.</p>
+ <input type="file" id="alexSample" accept="audio/*,video/mp4,video/webm">
+ <div class="status" id="alexStatus">Alex voice sample not added yet.</div>
+ <label class="l" for="aud">Or upload another voiceover audio file</label>
  <p class="note">No voice in this app? Make the narration in any text-to-speech tool, then upload the audio here. It plays with the video and is saved inside the recorded file.</p>
  <input type="file" id="aud" accept="audio/*">
  <audio id="audioPreview" controls style="display:none;width:100%;margin-top:10px"></audio>
@@ -347,10 +351,18 @@ function loadVoices(){
  if(!("speechSynthesis" in window)){$("vstatus").textContent="Your browser cannot read text aloud.";return}
  voices=speechSynthesis.getVoices();drawVoices();
 }
-function pick(v,auto){curVoice=v;if(!auto){try{localStorage.setItem("rf_voice",v?v.name:"")}catch(e){}}cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===v)))}
+function pick(v,auto){curVoice=v;alexSelected=false;if(!auto){try{localStorage.setItem("rf_voice",v?v.name:"")}catch(e){}}cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===v)))}
 function drawVoices(){
  if(!curVoice){try{const n=localStorage.getItem("rf_voice");if(n)curVoice=voices.find(v=>v.name===n)||null}catch(e){}}
  const box=$("voices");box.innerHTML="";cards=[];
+ if(alexFile){
+  const c=mk("div","opt vc"),pb=mk("button","pb","▶"),info=mk("div");c.tabIndex=0;c.setAttribute("role","button");pb.type="button";
+  const nm=mk("b");nm.textContent="Alex · uploaded voice sample";const sm=mk("small");sm.textContent="Your supplied recording · fixed audio track";info.append(nm,sm);c.append(pb,info);
+  const selectAlex=()=>{alexSelected=true;voiceoverFile=alexFile;cards.forEach(([card,v])=>card.setAttribute("aria-pressed","false"));c.setAttribute("aria-pressed","true");$("alexStatus").textContent="Alex selected. This recording will be used as the video narration audio."};
+  c.onclick=selectAlex;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectAlex()}};
+  pb.onclick=e=>{e.stopPropagation();selectAlex();if(audEl){if(ac&&ac.state==="suspended")ac.resume();audEl.currentTime=0;audEl.play().catch(()=>{})}};
+  box.append(c);cards.push([c,"alex"]);if(alexSelected)c.setAttribute("aria-pressed","true");
+ }
  let list=showAll?voices:voices.filter(v=>/^en/i.test(v.lang));
  if(!list.length)list=voices;
  const q=$("vq").value.trim().toLowerCase();if(q)list=list.filter(v=>(v.name+" "+v.lang).toLowerCase().includes(q));
@@ -477,7 +489,13 @@ function bg(W0,H,gy,t,p){let W=W0;
   const bx=(t*15)%(W+80)-40;ctx.fillRect(bx-20,gy-22,40,8);ctx.beginPath();ctx.moveTo(bx,gy-24);ctx.lineTo(bx,gy-70);ctx.lineTo(bx+24,gy-24);ctx.fill()}
  ctx.restore();ctx.globalAlpha=1;
 }
-let audEl=null,audUrl=null,ac=null,audDest=null,voiceoverFile=null;
+let audEl=null,audUrl=null,ac=null,audDest=null,voiceoverFile=null,alexFile=null,alexSelected=false;
+function loadAlexSample(file){
+ if(!file)return;alexFile=file;alexSelected=true;voiceoverFile=file;
+ const fr=new FileReader();fr.onerror=()=>{$("alexStatus").textContent="Could not read Alex sample."};
+ fr.onload=()=>{setAud(fr.result);$("alexStatus").textContent="Alex sample loaded: "+file.name+" · select Alex below or press Play to preview.";drawVoices()};fr.readAsDataURL(file);
+}
+$("alexSample").onchange=e=>loadAlexSample(e.target.files[0]);
 $("aud").onchange=e=>{
  const f=e.target.files[0];if(!f)return;voiceoverFile=f;
  const fr=new FileReader();fr.onerror=()=>{$("vstatus").textContent="Could not read the audio file."};fr.onload=()=>setAud(fr.result);fr.readAsDataURL(f);
@@ -538,6 +556,7 @@ function say(text,voice){
  });
 }
 $("play").onclick=async()=>{
+ if(alexSelected&&audEl){if(ac&&ac.state==="suspended")ac.resume();audEl.currentTime=0;audEl.play().catch(()=>{});$("vstatus").textContent="Playing Alex voice sample…";return}
  if(audEl){if(ac&&ac.state==="suspended")ac.resume();audEl.currentTime=0;audEl.play().catch(()=>{});$("vstatus").textContent="Playing your audio…";return}
  const t=$("vtext").value.trim();
  if(!t){$("vstatus").textContent="Add script text first.";return}
