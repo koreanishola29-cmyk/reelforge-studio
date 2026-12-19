@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReelForge Studio</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--line:#ddd7c6;--tx:#1b1a17;--mut:#6b675c;--gold:#ffd54a;--gt:#1a1400;--sel:#fff6d1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0d;--card:#141417;--line:#2c2c32;--tx:#f2f2f2;--mut:#9a9aa3;--sel:#2a2208;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0d;--card:#141417;--line:#2c2c32;--tx:#f2f2f2;--mut:#9a9aa3;--sel:#2a2208;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px} @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:16px}header{grid-column:1/-1}section{margin-bottom:0}#result,#vidsec{grid-column:1/-1}}
+header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--gold);color:var(--gt);display:grid;place-items:center;font-size:24px;flex:none}
+h1{font:italic 700 26px Georgia,serif;margin:0;color:var(--tx)}
+.sub{color:var(--mut);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px;display:flex;gap:10px;align-items:center}
+h2 b{background:var(--gold);color:var(--gt);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;letter-spacing:0}
+label.l{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.opt{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:left;font:inherit;cursor:pointer}
+.opt small{display:block;color:var(--mut);font-size:12px}
+.opt[aria-pressed="true"]{border-color:var(--gold);background:var(--sel)}
+.styles .opt{display:flex;gap:10px;align-items:center;margin-bottom:8px;width:100%}
+.styles .opt span:first-child{font-size:22px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;background:var(--gold);color:var(--gt);font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px}
+.btn:disabled{opacity:.55;cursor:default}
+.sm{background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:13px;color:var(--mut);margin-top:10px;min-height:20px}
+.err{color:#d94c3d}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;max-height:320px;overflow:auto}
+.pi{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:var(--bg);font-size:14px}
+.pi .row{justify-content:space-between;margin-bottom:4px;color:var(--gold);font-weight:700;font-size:12px}
+.pi p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+input[type=range]{width:100%;accent-color:#e0a800}
+.val{font-family:ui-monospace,monospace;background:var(--sel);border:1px solid var(--gold);border-radius:8px;padding:2px 8px;font-size:13px}
+.hist{max-height:200px;overflow:auto}
+.hist button{display:block;width:100%;text-align:left;margin-bottom:6px}
+ol{padding-left:20px;color:var(--mut);font-size:14px}
+.vlist{max-height:300px;overflow:auto;margin-bottom:8px}
+.vc{display:flex;gap:12px;align-items:center;margin-bottom:8px;cursor:pointer}
+.vc .pb{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;font-size:14px}
+.vc b{display:block;font-size:15px}
+canvas{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#000;display:block;margin:0 auto}
+.note{font-size:13px;color:var(--mut);margin:0 0 10px}
+input[type=search]{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;margin-top:10px}
+.chip{flex:none;min-width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--gold);background:var(--sel);font-weight:700}
+.tg{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="logo">✦</div>
+ <div><h1>ReelForge Studio</h1><div class="sub">2D ANIME EXPLAINER WORKSPACE · scripts · scenes · voiceover · animation · export</div></div>
+</header>
+<div style="border:1px solid var(--gold);background:var(--sel);border-radius:16px;padding:12px 14px;margin:0 0 16px">
+ <strong>FREE MODE · No subscription or API key required</strong>
+ <div class="note" style="margin:4px 0 0">Create scripts and scene prompts, use built-in browser speech or upload your own voiceover, animate scenes, and export a WebM preview. Optional cloud AI video services may cost money.</div>
+</div>
+
+<section>
+ <h2><b>1</b> Production brief</h2>
+ <label class="l" for="idea">What is your story or video concept?</label>
+ <textarea id="idea" placeholder="e.g. A POV explainer: what it was like to be a trader on the Silk Road"></textarea>
+
+ <label class="l">Prompt target</label>
+ <div class="grid" id="target"></div>
+
+ <label class="l">Video length &amp; number of prompts</label>
+ <div class="grid" id="dur"></div>
+
+ <label class="l">Visual style</label>
+ <div class="styles" id="styles"></div>
+ <label class="l" for="format">Output format</label>
+ <select id="format"><option value="16:9">YouTube landscape · 16:9</option><option value="9:16" selected>TikTok / Shorts · 9:16</option><option value="1:1">Square · 1:1</option></select>
+
+ <button class="btn" id="go">Create my video plan ✦</button>
+ <p class="note">Free mode works without API keys: create an editable script and scene plan, use your browser voice or upload narration, then assemble an animated preview and download it. Local drafts are not Claude-generated scripts or photoreal AI footage.</p>
+ <div class="status" id="status" role="status"></div>
+</section>
+
+<section id="result" hidden>
+ <h2><b>✓</b> Your script</h2>
+ <div class="out" id="script"></div>
+ <div class="row" style="margin-top:10px">
+  <button class="sm" id="cpScript">Copy script</button>
+  <button class="sm" id="toVoice">Send to voiceover</button>
+  <button class="sm" id="mkVid">Make video ▶</button>
+  <button class="sm" id="dlVid">⬇ Download video</button>
+  <button class="sm" id="dlAll">Download all</button>
+ </div>
+ <h2 style="margin-top:22px"><b>✦</b> Scene prompts <span class="val" id="pcount">0</span></h2>
+ <div class="row"><button class="sm" id="cpPrompts">Copy all prompts</button></div>
+ <div id="prompts"></div>
+</section>
+
+<section>
+ <h2><b>2</b> Voiceover reader</h2>
+ <label class="l" for="vtext">Script text to read aloud</label>
+ <textarea id="vtext" placeholder="Paste your narration here, or send it from step 1."></textarea>
+ <div class="note" id="vmeta" style="margin-top:6px"></div>
+ <label class="l">Choose a voice (tap a card, ▶ to preview)</label>
+ <input type="search" id="vq" placeholder="Search voices by name or language">
+ <div id="voices" class="vlist"></div>
+ <button class="sm" id="allV">Show all voices</button>
+ <button class="sm" id="refV">Refresh voices</button>
+ <label class="l">Loudness <span class="val" id="vv">1.0x</span></label>
+ <input type="range" id="vol" min="0.2" max="1" step="0.05" value="1">
+ <label class="l">Voice pitch <span class="val" id="pv">1.0x</span></label>
+ <input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1">
+ <label class="l">Speaking pace <span class="val" id="rv">1.0x</span></label>
+ <input type="range" id="rate" min="0.6" max="1.6" step="0.05" value="1">
+ <label class="l" for="aud">Or upload a voiceover audio file</label>
+ <p class="note">No voice in this app? Make the narration in any text-to-speech tool, then upload the audio here. It plays with the video and is saved inside the recorded file.</p>
+ <input type="file" id="aud" accept="audio/*">
+ <audio id="audioPreview" controls style="display:none;width:100%;margin-top:10px"></audio>
+ <div class="row" style="margin-top:14px">
+  <button class="sm" id="play">▶ Play</button>
+  <button class="sm" id="pause">❚❚ Pause / resume</button>
+  <button class="sm" id="stop">■ Stop</button>
+ </div>
+ <div class="bar"><i id="vbar"></i></div>
+ <div class="status" id="vprog" style="margin-top:6px"></div>
+ <div class="status" id="vstatus"></div>
+</section>
+
+<section id="vidsec">
+ <h2><b>3</b> Video maker</h2>
+ <p class="note">FREE VIDEO MAKER: creates an animated 2D scene video from your script, with captions and scene images if you upload them. Export is WebM (or MP4 on Safari) in browsers that support recording. Keep this page open until export finishes. Upload an audio file in step 2 to include your narration in the recorded video. This makes animated footage locally; it does not generate photoreal AI video.</p>
+ <canvas id="cv" width="640" height="360"></canvas>
+ <label class="l" for="imgs">Your own scene images (optional)</label>
+ <p class="note">Make images from the scene prompts in an image AI, upload them here in order, and the video uses them as full scene pictures with zoom, speed lines and number labels.</p>
+ <input type="file" id="imgs" accept="image/png,image/jpeg,image/webp" multiple>
+ <div class="row" style="margin-top:8px">
+  <button class="sm" id="batchSceneImages">Assign selected images to scenes in order</button>
+  <button class="sm" id="generateSceneImages">Generate images using connected endpoint</button>
+  <button class="sm" id="downloadPromptPack">Download complete prompt pack</button>
+ </div>
+ <label class="l" for="importProjectFile">Open a saved ReelForge project</label>
+ <input type="file" id="importProjectFile" accept="application/json,.json">
+ <div class="note" id="vinfo" style="margin-top:10px">Tap Build scenes to see a scene index you can jump through.</div>
+ <div class="chips" id="chips"></div>
+ <div class="row" style="margin-top:10px"><button class="sm" id="sceneAssets">✦ Build scene image slots</button><button class="sm" id="copyImagePrompts">Copy all image prompts</button></div>
+ <div class="pi" style="margin-top:12px">
+  <strong>Character continuity lock</strong>
+  <p class="note">Describe the main character once. ReelForge adds the same description to every scene image prompt and sends it with scene data to your configured render server.</p>
+  <label class="l" for="characterBible">Main character appearance and outfit</label>
+  <textarea id="characterBible" rows="3">Recurring guide character, used when appropriate: small minimalist line-art man with a round head, dark sunglasses, black suit, white shirt and red tie. Keep his appearance and outfit consistent. He usually stands near the left side of the animated stage and gestures or points. The main story characters and objects must be specific to the topic and should act out the narration; do not force the guide to appear in every shot.</textarea>
+  <p class="note">Include hair, face, clothing and important accessories. Leave blank if the story has no recurring character.</p>
+ </div>
+ <div id="sceneImageSlots" class="hist" style="margin-top:10px"></div>
+ <div class="row" style="margin-top:6px">
+  <button class="sm" id="bld">☰ Build scenes</button>
+  <button class="sm" id="vprev">◀ Prev</button>
+  <button class="sm" id="vnext">Next ▶</button>
+  <button class="sm" id="vfs">⛶ Full screen</button>
+  <label class="tg"><input type="checkbox" id="capT" checked> Captions</label>
+  <label class="tg"><input type="checkbox" id="stickT"> Stickman characters in any style</label>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button class="sm" id="vplay">▶ Play video</button>
+  <button class="sm" id="vrec">⬇ Download preview</button>
+  <button class="sm" id="realPOV">Optional server render</button>
+  <button class="sm" id="vstop">■ Stop</button>
+ </div>
+ <div class="status" id="vidstatus"></div>
+</section>
+
+<section id="settings">
+ <h2><b>⚙</b> Optional advanced AI connections</h2>
+ <p class="note">You do not need to configure anything here to use ReelForge free mode. These connections are optional and require a separately hosted server and provider API access. Never paste private API keys into this page.</p>
+ <label class="l" for="apiEndpoint">Claude AI script-generation endpoint</label>
+ <input id="apiEndpoint" type="url" placeholder="https://your-server.com/api/claude-script" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit">
+ <label class="l" for="imageEndpoint">Optional AI image-generation endpoint</label>
+ <input id="imageEndpoint" type="url" placeholder="https://your-server.com/api/generate-scene-images" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit">
+ <label class="l" for="videoEndpoint">Real AI video-render endpoint</label>
+ <input id="videoEndpoint" type="url" placeholder="https://your-server.com/api/render-pov-video" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit">
+ <div class="row" style="margin-top:10px"><button class="sm" id="saveEndpoint">Save endpoints</button><button class="sm" id="testEndpoint">Test Claude connection</button><button class="sm" id="exportProject">Export project JSON</button></div>
+ <div class="status" id="backendStatus" role="status">AI generation is not connected yet. Add your secure AI backend endpoint in Studio Settings to generate real, topic-specific scenes.</div>
+ <div class="note">Image endpoint (optional): POST JSON { scenes, format, visualStyle, characterContinuity }; your server must return JSON { images: [url, ...] }, one per scene in order (the image host must allow CORS) and handle provider authentication. This app does not create cloud AI images unless that endpoint is configured. Claude endpoint: POST JSON with the idea, duration, exact sceneCount, visual style, format and detailed generation instructions; return { script, scenes: [{ number, prompt }] } with exactly sceneCount distinct, chronological, topic-specific scenes. ReelForge rejects missing, repeated or incomplete scenes instead of inventing filler. Video endpoint: POST multipart/form-data with fields script, scenes (JSON), format, visualStyle and optional voiceover (audio file). Return a video file directly, { videoUrl, filename }, or { jobId, statusUrl }. For queued jobs, the status URL should return { status, progress, message, videoUrl } when complete. Your server must call a video-generation provider and attach the uploaded voiceover to the final export.</div>
+</section>
+
+<section>
+ <h2><b>↺</b> History</h2>
+ <div class="hist" id="hist"></div>
+ <button class="sm" id="clearH">Clear history</button>
+</section>
+
+<section>
+ <h2>How it works</h2>
+ <ol>
+  <li>Type your video idea and choose a prompt target, length and style.</li>
+  <li>Tap Generate. You get a narration script, then numbered scene prompts in batches.</li>
+  <li>Copy the prompts into your video or image AI tool, and send the script to the voiceover reader.</li>
+ </ol>
+</section>
+</main>
+
+<script>
+const TARGETS=[
+ {id:"video",n:"🎥 Video prompts",s:"Runway, Kling, Veo"},
+ {id:"image",n:"🖼️ Image prompts",s:"Midjourney, DALL·E"},
+ {id:"dual",n:"✨ Dual mode",s:"Image + video for each scene"}];
+const DURS=[{m:1,c:10,l:"10 scenes"},{m:3,c:30,l:"30 scenes"},{m:5,c:50,l:"50 scenes"},{m:8,c:80,l:"80 scenes"},{m:10,c:100,l:"100 scenes"}];
+const STYLES=[
+ {id:"motion",i:"🎬",n:"Cinematic 2D motion-graphics explainer (video reference)",t:"Cinematic minimalist 2D motion-graphics documentary matching the supplied video reference. Use a deep black and charcoal stage-like background with subtle texture, faint red grid specks, dramatic overhead spotlights and thin white floor lines. Crisp flat vector artwork with thin white outlines, restrained red and teal/cyan accent colours, glowing highlights and clean geometric shapes. A small recurring guide character appears near the left edge when useful: simple line-art man with round head, dark sunglasses, black suit, white shirt and red tie. He gestures and points, but must NOT dominate every shot. The main storytelling happens through topic-specific animated characters, symbolic human figures, objects and infographic scenes in the centre: characters walk, raise hands, react, compete, build, compare and interact with props and diagrams. Use animated stages, platforms, progress bars, comparison panels, labels, charts, icons and large simple headline cards only when relevant to the narration. Each scene should have a clear visual action and smooth transition into the next, with layered parallax, subtle camera push-ins, pans, spotlight movement, objects sliding or scaling into place, and purposeful character animation. Keep the recurring guide and recurring story characters visually consistent. High-contrast professional 2D explainer motion design, cinematic timing, uncluttered layout. Compose the animation in a vertical 9:16 TikTok/Shorts canvas while allowing a wide horizontal stage within the middle of the frame. No photorealism, no 3D, no generic talking-head presenter, no static slideshow."},
+ {id:"action",i:"⚡",n:"2D anime action explainer",t:"High-energy 2D anime YouTube explainer illustration: expressive young human characters with consistent faces, hair and clothing across every scene; thick clean black ink outlines; polished cel shading; vivid saturated blue skies, bright green trees and punchy yellow accents; dynamic low camera angles and exaggerated perspective; energetic blue-white speed lines, motion streaks and comic impact bursts; dramatic readable facial expressions and clear body language; detailed colourful urban backgrounds; crisp professional digital illustration, sharp focus, cinematic composition. Keep the same character designs and colour palette throughout the whole video. No photorealism, no 3D."},
+ {id:"nolly",i:"🇳🇬",n:"Nollywood & African storytelling",t:"Cinematic Nollywood film scene, rich African culture, warm natural light, realistic actors"},
+ {id:"photo",i:"🎥",n:"Photorealistic 8K cinema",t:"8K ultra-photorealistic human actors, dramatic cinematic lighting, shallow depth of field"},
+ {id:"king",i:"🏺",n:"African kingdom & royal epic",t:"Majestic African royal palace, rich beadwork and gold, epic wide shots, golden hour"},
+ {id:"3d",i:"🧸",n:"3D animated family film",t:"Vibrant 3D animated characters with expressive faces, soft lighting, colorful worlds"},
+ {id:"stick",i:"✏️",n:"2D minimalist stickman",t:"Warm 2D storybook stickman illustration, simple shapes, clean backgrounds, flat colors"},
+ {id:"anime",i:"🌸",n:"Anime keyframes",t:"High quality anime keyframe digital art, painterly backgrounds, glowing light"},
+ {id:"pov",i:"🎬",n:"2D POV explainer",t:"Clean 2D illustrated first-person POV explainer scenes, clear subject, simple labelled details"}];
+const S={target:"video",dur:1,style:"motion"};
+const $=id=>document.getElementById(id);
+let busy=false,abort=null,promptsList=[],scriptText="";
+
+function mk(el,cls,html){const e=document.createElement(el);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function opts(box,items,key,render){
+ box.innerHTML="";
+ items.forEach((it,i)=>{
+  const b=mk("button","opt");b.type="button";b.innerHTML=render(it);
+  const id=it.id??i;b.onclick=()=>{S[key]=id;paint();scheduleLocalDraftSave()};b.dataset.k=id;box.appendChild(b)});
+}
+function paint(){
+ [["target","target"],["dur","dur"],["styles","style"]].forEach(([box,key])=>{
+  $(box).querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k)===String(S[key])))});
+}
+opts($("target"),TARGETS,"target",t=>t.n+"<small>"+t.s+"</small>");
+opts($("dur"),DURS,"dur",d=>"⏱ "+d.m+" min<small>"+d.l+" prompts</small>");
+opts($("styles"),STYLES,"style",s=>"<span>"+s.i+"</span><span>"+s.n+"</span>");
+paint();
+
+function setStatus(t,err){const s=$("status");s.textContent=t;s.className="status"+(err?" err":"")}
+
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+// Public Supabase anon key: safe for browser use; Anthropic secret stays server-side.
+const RF_SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZrdW12cGJkc3Zvc29tZG1vbW93Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2Mjc5MDYsImV4cCI6MjExMzIwMzkwNn0.n9-bRskcf-5e945x5HoVe3C2IsgCpZd9dqGBqvS9vhQ';
+const RF_GENERATE_URL='https://vkumvpbdsvosomdmomow.supabase.co/functions/v1/reelforge-generate';
+function rfAuthHeaders(){return {'Content-Type':'application/json','apikey':RF_SUPABASE_ANON,'Authorization':'Bearer '+RF_SUPABASE_ANON};}
+function saveText(filename,text,mime='text/plain;charset=utf-8'){downloadBlob(new Blob([text],{type:mime}),filename)}
+async function requestBackend(payload){
+ const endpoint=$('apiEndpoint').value.trim();if(!endpoint)return null;
+ let response;
+ // Avoid AbortSignal here: embedded browser fetch bridges may try to postMessage it,
+ // but AbortSignal is not cloneable in some sandboxed previews.
+ try{response=await fetch(endpoint,{method:'POST',headers:rfAuthHeaders(),body:JSON.stringify(payload)})}
+ catch(e){throw new Error(e&&e.message?e.message:'Network request failed')}
+ if(!response.ok)throw new Error('Backend returned HTTP '+response.status);
+ const data=await response.json();
+ if(typeof data.script!=='string'||!Array.isArray(data.scenes))throw new Error('Invalid response. Expected { script, scenes }.');
+ if(data.scenes.some(x=>typeof x!=='string'&&(!x||typeof (x.prompt||x.video_prompt||x.image_prompt)!=='string')))throw new Error('Invalid scene format. Each scene must contain a prompt, video_prompt or image_prompt.');
+ data.scenes=data.scenes.map((x,i)=>typeof x==='string'?x:{...x,number:x.number||x.scene_number||i+1,prompt:x.prompt||x.video_prompt||x.image_prompt});
+ return data;
+}
+async function generate(){
+ if(busy)return;
+ const idea=$('idea').value.trim();if(!idea){setStatus('Please type your video idea first.',true);return}
+ const endpoint=$('apiEndpoint').value.trim();
+ if(!endpoint){
+  setStatus('Real AI generation is not connected. Add your AI backend URL in Studio Settings first.',true);
+  $('backendStatus').textContent='No AI backend connected. ReelForge will not create fake generic scenes.';
+  $('settings').scrollIntoView({behavior:'smooth',block:'start'});
+  return;
+ }
+ busy=true;$('go').disabled=true;$('result').hidden=false;$('script').textContent='';$('prompts').innerHTML='';promptsList=[];$('pcount').textContent='0';
+ const d=DURS[S.dur],st=STYLES.find(x=>x.id===S.style),total=d.c;
+ const payload={
+  topic:idea,idea,target:S.target,durationMinutes:d.m,duration:d.m,sceneCount:total,
+  style:st.n,visualStyle:st.n,stylePrompt:st.t,format:$('format').value,
+  aspectRatio:$('format').value,
+  generationInstructions:[
+   'Create a complete, coherent production package strictly about the supplied idea. Do not change the topic or introduce unrelated storylines.',
+   `Return exactly ${total} scenes for a ${d.m}-minute video. Do not return 9 scenes, a sample, or a shortened outline.`,
+   'Every scene must be a genuinely different chronological story beat that advances the narration. Never duplicate, recycle, pad, or paraphrase another scene.',
+   'Write a narration script whose sequence matches the scene sequence. Include enough narration for the selected duration.',
+   'Each scene prompt must describe the specific visible event, subject, action, setting and relevant continuity details. Avoid generic filler such as "the story unfolds".',
+   'IMPORTANT VISUAL FORMAT: Recreate the supplied cinematic 2D motion-graphics explainer style. Do not make a talking-head video or slideshow. The small recurring suited guide may appear at the left edge when useful, but the main action must be topic-specific animated characters, symbols, objects and infographic environments acting out the narration. Do not force the guide into every scene.',
+   'Use a black/charcoal stage with subtle texture and tiny red grid details, dramatic overhead spotlights, thin white floor/stage lines, clean white vector outlines, restrained red and teal/cyan accents, animated platforms, progress bars, comparison cards, diagrams and symbols. Use smooth camera pans/push-ins, layered movement, spotlight shifts and animated transitions. Keep the full video vertical 9:16; the central animated stage can be wide within that canvas. Avoid photorealism, 3D, generic stock scenes, static slides and unrelated visuals.',
+   'Keep characters, clothing, locations and visual design consistent whenever they recur.',
+   'Return valid JSON only, shaped as { "script": "...", "scenes": [{ "number": 1, "prompt": "..." }] }. Number scenes consecutively from 1.'
+  ].join(' ')
+ };
+ try{
+  setStatus(`Requesting ${total} original scenes for your ${d.m}-minute video…`);
+  $('backendStatus').textContent='Connected AI backend configured. Generating topic-specific scenes…';
+  const data=await requestBackend(payload);
+  if(!data.script.trim())throw new Error('The AI returned an empty narration script.');
+  if(data.scenes.length!==total)throw new Error(`The AI returned ${data.scenes.length} scenes, but ${total} are required for ${d.m} minutes. Nothing was duplicated. Try generating again or improve your backend token/output limit.`);
+  const received=data.scenes.map((x,i)=>typeof x==='string'?{n:i+1,t:x.trim()}:{n:Number(x.number)||i+1,t:String(x.prompt||'').trim()});
+  if(received.some((x,i)=>!x.t||x.n!==i+1))throw new Error('The AI scene list has missing prompts or incorrect numbering. Expected consecutive scenes from 1 to '+total+'.');
+  const normalized=received.map(x=>x.t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim());
+  if(new Set(normalized).size!==normalized.length)throw new Error('The AI returned repeated scene prompts. ReelForge rejected them instead of showing duplicates.');
+  scriptText=data.script;$('script').textContent=scriptText;$('vtext').value=scriptText;
+  promptsList=received.map(x=>({n:x.n,t:x.t}));
+  promptsList.forEach(x=>addPrompt(x.n,x.t));$('pcount').textContent=promptsList.length;
+  setStatus(`AI generation complete: ${promptsList.length} distinct scenes ready.`);
+  $('backendStatus').textContent='Generation completed through your configured AI backend. Scene count and duplicates checked.';
+  saveHist(idea,st.n);saveLocalDraft();
+ }catch(e){
+  $('result').hidden=true;
+  setStatus('Generation failed: '+e.message,true);
+  $('backendStatus').textContent='AI generation failed or returned incomplete scenes. Check your backend response, output-token limit and server logs.';
+ }
+ finally{busy=false;$('go').disabled=false}
+}
+function addPrompt(n,t){
+ const w=mk("div","pi"),r=mk("div","row"),b=mk("button","sm");
+ r.append(mk("span",null,"Scene "+n));b.textContent="Copy";b.onclick=()=>copy(t,b);r.append(b);
+ const p=mk("p");p.textContent=t;w.append(r,p);$("prompts").append(w);
+}
+async function copy(t,btn){
+ let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}
+ catch(e){const ta=mk("textarea");ta.value=t;ta.style.cssText="position:fixed;top:0;opacity:0";document.body.append(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
+ if(btn){const o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent=ok?"Copied ✓":"Copy failed";setTimeout(()=>btn.textContent=o,1200)}
+}
+$("go").onclick=generate;
+$("cpScript").onclick=e=>copy(scriptText,e.target);
+$("cpPrompts").onclick=e=>copy(promptsList.map(p=>p.n+". "+p.t).join("\n"),e.target);
+$("toVoice").onclick=()=>{$("vtext").value=scriptText;$("vtext").scrollIntoView({behavior:"smooth",block:"center"})};
+$("dlAll").onclick=()=>{
+ const data="SCRIPT\n\n"+scriptText+"\n\nSCENE PROMPTS\n\n"+promptsList.map(p=>p.n+". "+p.t).join("\n");
+ saveText("reelforge-production-package.txt",data);
+};
+
+/* voiceover */
+let voices=[];
+let curVoice=null,showAll=false,cards=[];
+function loadVoices(){
+ if(!("speechSynthesis" in window)){$("vstatus").textContent="Your browser cannot read text aloud.";return}
+ voices=speechSynthesis.getVoices();drawVoices();
+}
+function pick(v,auto){curVoice=v;if(!auto){try{localStorage.setItem("rf_voice",v?v.name:"")}catch(e){}}cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===v)))}
+function drawVoices(){
+ if(!curVoice){try{const n=localStorage.getItem("rf_voice");if(n)curVoice=voices.find(v=>v.name===n)||null}catch(e){}}
+ const box=$("voices");box.innerHTML="";cards=[];
+ let list=showAll?voices:voices.filter(v=>/^en/i.test(v.lang));
+ if(!list.length)list=voices;
+ const q=$("vq").value.trim().toLowerCase();if(q)list=list.filter(v=>(v.name+" "+v.lang).toLowerCase().includes(q));
+ list=[null,...list];
+ list.forEach(v=>{
+  const c=mk("div","opt vc"),pb=mk("button","pb","▶"),info=mk("div");
+  c.tabIndex=0;c.setAttribute("role","button");pb.type="button";
+  const nm=mk("b");nm.textContent=v?v.name:"Device default voice";const sm=mk("small");sm.textContent=v?v.lang+(v.localService?" · on device":" · online"):"Uses your phone's own voice";
+  info.append(nm,sm);c.append(pb,info);
+  pb.onclick=e=>{e.stopPropagation();pick(v);say("Hello, this is how I sound.",v)};
+  c.onclick=()=>pick(v);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(v)}};
+  box.append(c);cards.push([c,v]);
+ });
+ if(curVoice)curVoice=voices.find(v=>v.name===curVoice.name&&v.lang===curVoice.lang)||null;pick(curVoice,true);
+}
+$("refV").onclick=loadVoices;
+$("vq").oninput=drawVoices;
+$("allV").onclick=()=>{showAll=!showAll;$("allV").textContent=showAll?"Show English only":"Show all voices";drawVoices()};
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;let tries=0;const iv=setInterval(()=>{if(voices.length||++tries>20)return clearInterval(iv);loadVoices()},500)}
+try{const o=JSON.parse(localStorage.getItem("rf_set")||"{}");["vol","rate","pitch"].forEach(k=>{if(o[k])$(k).value=o[k]})}catch(e){}
+function lab(){[["vol","vv"],["rate","rv"],["pitch","pv"]].forEach(([a,b])=>$(b).textContent=(+$(a).value).toFixed(2)+"x");
+ try{localStorage.setItem("rf_set",JSON.stringify({vol:$("vol").value,rate:$("rate").value,pitch:$("pitch").value}))}catch(e){}}
+["vol","rate","pitch"].forEach(k=>$(k).oninput=lab);lab();
+function meta(){const t=$("vtext").value.trim(),w=t?t.split(/\s+/).length:0,m=w/(150*(+$("rate").value||1));
+ $("vmeta").textContent=w?w+" words · about "+(m<1?Math.max(1,Math.round(m*60))+" sec":m.toFixed(1)+" min")+" to read":"";}
+$("vtext").addEventListener("input",meta);$("rate").addEventListener("input",meta);setInterval(meta,700);
+$("pause").onclick=()=>{if(audEl&&audEl.currentTime>0&&!audEl.ended){if(audEl.paused)audEl.play().catch(()=>{});else audEl.pause();return}try{if(speechSynthesis.paused)speechSynthesis.resume();else speechSynthesis.pause()}catch(e){}};
+
+/* video maker */
+const cv=$("cv"),ctx=cv.getContext("2d");
+function applyFormat(){const f=$("format").value;if(f==="9:16"){cv.width=360;cv.height=640}else if(f==="1:1"){cv.width=600;cv.height=600}else{cv.width=640;cv.height=360}cv.style.maxWidth=f==="9:16"?"360px":f==="1:1"?"560px":"";draw()}
+$("format").addEventListener("change",applyFormat);
+const PAL={action:["#1e90ff","#ffffff"],nolly:["#3b1d0a","#e0a020"],photo:["#0a1a2b","#5fa8d3"],king:["#2a0a1a","#ffd54a"],"3d":["#1a2a5a","#ff7ab6"],stick:["#f4efe0","#2b2b2b"],anime:["#1b1040","#ff9ad5"],pov:["#10202a","#4de0c0"]};
+let stickOn=false,capOn=true,sc=[],cur=0,t0=0,playing=false,runId=0,rec=null;
+function scenesFrom(text){
+ const sentences=(text.replace(/\s+/g," ").match(/[^.!?]+[.!?]*/g)||[text]).map(x=>x.trim()).filter(Boolean);
+ const count=promptsList.length||Math.max(10,(DURS[S.dur]?.c||10));
+ buildCaps(text);
+ const out=[];
+ for(let i=0;i<count;i++){
+  const a=Math.floor(i*sentences.length/count),b=Math.floor((i+1)*sentences.length/count);
+  let narration=sentences.slice(a,b).join(" ").trim();
+  if(sentences.length<count){const wd=text.split(/\s+/).filter(Boolean);if(wd.length>=count)narration=wd.slice(Math.floor(i*wd.length/count),Math.floor((i+1)*wd.length/count)).join(" ")}
+  const prompt=promptsList[i]?.t||"";
+  out.push({text:narration,prompt});
+ }
+ return out;
+}
+function lines(t,w){const o=[];let l="";t.split(" ").forEach(wd=>{const x=l?l+" "+wd:wd;if(ctx.measureText(x).width>w&&l){o.push(l);l=wd}else l=x});o.push(l);return o}
+let capChunks=[],capCum=[],capIdx=0,capSpeech=false,playStart=0;
+function buildCaps(text){
+ capChunks=[];capCum=[];let tot=0;
+ (text.replace(/\s+/g," ").match(/[^.!?]+[.!?]*/g)||[text]).forEach(sn=>{
+  const w=sn.trim().split(" ").filter(Boolean);
+  for(let i=0;i<w.length;i+=10){capChunks.push(w.slice(i,i+10).join(" "));tot+=Math.min(10,w.length-i);capCum.push(tot)}
+ });
+}
+function capByProgress(p){const tot=capCum[capCum.length-1]||1;let k=capCum.findIndex(c=>c>p*tot);return k<0?capChunks.length-1:k}
+function capChunk(s){
+ if(!capChunks.length)return s.text;
+ let i;
+ if(!playing)i=Math.min(capChunks.length-1,Math.floor(cur/Math.max(1,sc.length)*capChunks.length));
+ else if(audEl&&isFinite(audEl.duration)&&audEl.duration>0)i=capByProgress(audEl.currentTime/audEl.duration);
+ else if(capSpeech)i=capIdx;
+ else i=capByProgress((performance.now()-playStart)/((DURS[S.dur]?.m||1)*60000));
+ return capChunks[Math.max(0,Math.min(capChunks.length-1,i))]||"";
+}
+function draw(){
+ const W=cv.width,H=cv.height,t=performance.now()/1000,p=PAL[S.style]||PAL.pov,dark=S.style!=="stick";
+ ctx.globalAlpha=1;ctx.fillStyle=p[0];ctx.fillRect(0,0,W,H);
+ for(let k=0;k<6;k++){
+  ctx.globalAlpha=.14;ctx.fillStyle=p[1];ctx.beginPath();
+  ctx.arc(W*(k+1)/7+Math.sin(t*.6+k+cur)*50,H*.4+Math.cos(t*.5+k*2)*60,50+k*16,0,7);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ const s=sc[cur],cap=s?capChunk(s):"Press Play to preview your video with narration.";
+ const age=Math.min(1,(performance.now()-t0)/600);
+ if(!drawImg(W,H,t,age))drawCast(W,H,H-122,t,age,playing);if(S.style==="action"||imgs.length)banners(W);
+ ctx.textAlign="center";ctx.font="600 18px system-ui,sans-serif";
+ const ls=capOn&&cap.trim()?lines(cap,W-60).slice(0,4):[],bh=ls.length?ls.length*24+16:-10;
+ ctx.fillStyle=dark?"rgba(0,0,0,.6)":"rgba(255,255,255,.8)";ctx.fillRect(0,H-bh-10,W,bh+10);
+ ctx.globalAlpha=playing?age:1;ctx.fillStyle=dark?"#fff":"#111";
+ ls.forEach((l,i)=>ctx.fillText(l,W/2,H-bh+10+i*24));
+ ctx.globalAlpha=1;
+ if(s){
+  ctx.font="13px ui-monospace,monospace";ctx.fillStyle=p[1];ctx.textAlign="left";
+  ctx.fillText("SCENE "+(cur+1)+"/"+sc.length,16,28);
+  ctx.fillStyle=dark?"rgba(255,255,255,.7)":"rgba(0,0,0,.6)";ctx.font="12px system-ui,sans-serif";
+  
+ }
+ ctx.fillStyle=p[1];ctx.fillRect(0,H-6,W*(sc.length?(cur+age)/sc.length:0),6);
+}
+const CAST={
+ action:{kind:"anime",skin:["#a86b45","#8d5a3b"],cloth:["#161616","#d11f2a"],hair:"#111"},
+ nolly:{kind:"person",skin:["#7a4a2b","#a86b45"],cloth:["#e0a020","#2a8f5a"],hair:"#111"},
+ photo:{kind:"person",skin:["#d9a07a","#8d5a3b"],cloth:["#2b4a7a","#7a2b2b"],hair:"#3a2a1a"},
+ king:{kind:"person",skin:["#6b3f24","#8d5a3b"],cloth:["#ffd54a","#b3261e"],hair:"#111",crown:true},
+ "3d":{kind:"chibi",skin:["#ffd7b5","#f2b48c"],cloth:["#ff7ab6","#4aa3ff"],hair:"#5a3a1a"},
+ stick:{kind:"stick",skin:["#222","#222"],cloth:["#222","#222"],ink:"#222"},
+ anime:{kind:"anime",skin:["#ffe0c8","#f5cfae"],cloth:["#7a5cff","#ff6b9a"],hair:["#ff9ad5","#4de0ff"]},
+ pov:{kind:"stick",skin:["#eee","#eee"],cloth:["#eee","#eee"],ink:"#f2f2f2"}
+};
+const PROPS=[[/king|queen|throne|crown|royal/,"👑"],[/money|gold|trade|market|rich/,"💰"],[/ship|sea|ocean|boat/,"⛵"],[/war|battle|fight|sword/,"⚔️"],[/food|farm|crop|grain|harvest/,"🌾"],[/city|build|house|home/,"🏠"],[/idea|think|learn|science|know/,"💡"],[/time|year|history|ancient|age/,"⏳"],[/fire|hot|sun/,"🔥"],[/love|heart/,"❤️"],[/star|night|moon|space/,"⭐"],[/book|story|write/,"📖"]];
+function bg(W0,H,gy,t,p){let W=W0;
+ if(S.style==="action"){
+  const g=ctx.createLinearGradient(0,0,0,gy);g.addColorStop(0,"#1478f0");g.addColorStop(1,"#bfe6ff");
+  ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(0,0,W,gy);
+  ctx.fillStyle="#fff";ctx.globalAlpha=.9;
+  for(let i=0;i<4;i++){const x=((t*14+i*200)%(W+260))-130,y=70+(i%2)*60;ctx.beginPath();ctx.ellipse(x,y,70,22,0,0,7);ctx.ellipse(x+40,y-14,42,22,0,0,7);ctx.fill()}
+  ctx.fillStyle="#3a3d45";ctx.globalAlpha=1;ctx.fillRect(0,gy,W,H-gy);
+  ctx.strokeStyle="#fff";ctx.lineCap="round";
+  for(let i=0;i<28;i++){ctx.globalAlpha=.35+(i%3)*.15;ctx.lineWidth=1+(i%3);const x=((i*83+t*1100)%(W+300))-100,y=(i*47)%gy+10;ln(x,y,x-110-(i%4)*30,y+20)}
+  ctx.globalAlpha=1;return;
+ }
+ const k=cur%4;W=640;ctx.save();ctx.scale(W0/640,1);
+ ctx.fillStyle=p[1];
+ for(let i=0;i<3;i++){const x=((t*18+i*230)%(W+200))-100;ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(x,55+i*24,52,15,0,0,7);ctx.ellipse(x+30,48+i*24,30,14,0,0,7);ctx.fill()}
+ ctx.globalAlpha=.3;
+ if(k===0){ctx.beginPath();ctx.arc(110,gy+60,130,Math.PI,0);ctx.fill();ctx.beginPath();ctx.arc(520,gy+80,150,Math.PI,0);ctx.fill();
+  for(let i=0;i<6;i++){const x=40+i*110;ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x+16,gy-46);ctx.lineTo(x+32,gy);ctx.fill()}}
+ else if(k===1){for(let i=0;i<9;i++){const h=50+((i*37)%70);ctx.globalAlpha=.3;ctx.fillRect(i*75,gy-h,62,h);ctx.globalAlpha=.55;for(let j=0;j<3;j++)ctx.fillRect(i*75+8+j*18,gy-h+10,9,9)}}
+ else if(k===2){ctx.beginPath();ctx.arc(150,gy+90,150,Math.PI,0);ctx.fill();ctx.beginPath();ctx.arc(480,gy+70,130,Math.PI,0);ctx.fill();ctx.beginPath();ctx.moveTo(380,gy);ctx.lineTo(440,gy-80);ctx.lineTo(500,gy);ctx.fill()}
+ else{ctx.beginPath();ctx.moveTo(0,gy+20);for(let x=0;x<=W;x+=10)ctx.lineTo(x,gy-6+Math.sin(x*.04+t*2)*6);ctx.lineTo(W,gy+20);ctx.fill();
+  const bx=(t*15)%(W+80)-40;ctx.fillRect(bx-20,gy-22,40,8);ctx.beginPath();ctx.moveTo(bx,gy-24);ctx.lineTo(bx,gy-70);ctx.lineTo(bx+24,gy-24);ctx.fill()}
+ ctx.restore();ctx.globalAlpha=1;
+}
+let audEl=null,audUrl=null,ac=null,audDest=null,voiceoverFile=null;
+$("aud").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;voiceoverFile=f;
+ const fr=new FileReader();fr.onerror=()=>{$("vstatus").textContent="Could not read the audio file."};fr.onload=()=>setAud(fr.result);fr.readAsDataURL(f);
+};
+function setAud(url){
+ $("audioPreview").src=url;$("audioPreview").style.display="block";
+ if(audEl)audEl.pause();audEl=new Audio(url);
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();audDest=audDest||ac.createMediaStreamDestination();const s=ac.createMediaElementSource(audEl);s.connect(audDest);s.connect(ac.destination)}catch(x){audDest=null}
+ audEl.onloadedmetadata=()=>{$("vstatus").textContent="Audio loaded ("+Math.round(audEl.duration)+" seconds). It plays with the video."};
+};
+function waitScene(i,run){
+ const n=s=>s.text.split(/\s+/).length,tw=sc.reduce((a,s)=>a+n(s),0),cw=sc.slice(0,i+1).reduce((a,s)=>a+n(s),0),end=(isFinite(audEl.duration)&&audEl.duration>0?audEl.duration:tw/2.5)*cw/tw;
+ return new Promise(r=>{const iv=setInterval(()=>{if(run!==runId||audEl.currentTime>=end-.05||audEl.ended){clearInterval(iv);r()}},100)});
+}
+function waitSceneBySelectedDuration(run){
+ const totalMs=(DURS[S.dur]?.m||1)*60*1000;
+ const perScene=totalMs/Math.max(1,sc.length);
+ return new Promise(resolve=>setTimeout(resolve,perScene));
+}
+let imgs=[],sceneImgs=[];
+$("imgs").onchange=e=>{imgs=[];[...e.target.files].forEach((f,i)=>{const im=new Image();im.onload=()=>{imgs[i]=im;draw();$("vidstatus").textContent=imgs.filter(Boolean).length+" image(s) ready."};im.onerror=()=>{$("vidstatus").textContent="Could not open "+f.name+". Try a JPG or PNG."};const fr=new FileReader();fr.onload=()=>{im.src=fr.result};fr.onerror=()=>{$("vidstatus").textContent="Could not read "+f.name};fr.readAsDataURL(f)});$("vidstatus").textContent=e.target.files.length+" image(s) added. They play in the order you picked them."};
+function drawImg(W,H,t,age){
+ const a=imgs.filter(Boolean);const im=sceneImgs[cur]||a[Math.min(a.length-1,Math.floor(cur/Math.max(1,sc.length)*a.length))];if(!im)return false;
+ const z=1.04+.06*Math.min(1,(performance.now()-t0)/6000),r=Math.max(W/im.width,H/im.height)*z,w=im.width*r,h=im.height*r;
+ ctx.globalAlpha=1;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+ ctx.strokeStyle="rgba(255,255,255,.3)";ctx.lineWidth=2;ctx.lineCap="round";
+ for(let i=0;i<14;i++){const x=((i*131+t*700)%(W+200))-100,y=(i*53)%(H-100);ln(x,y,x-90,y+14)}
+ return true;
+}
+function banner(txt,x,y,col){
+ ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+230,y-6);ctx.lineTo(x+222,y+44);ctx.lineTo(x+6,y+48);ctx.fill();
+ ctx.font="italic 900 32px system-ui,sans-serif";ctx.textAlign="center";ctx.lineJoin="round";ctx.lineWidth=7;ctx.strokeStyle="#000";
+ ctx.strokeText(txt,x+115,y+36);ctx.fillStyle="#fff";ctx.fillText(txt,x+115,y+36);ctx.restore();
+}
+function banners(W){
+ const s=sc[cur];if(!s)return;
+ const m=(s.text.match(/\$?\d[\d,.]*\s?(?:mph|km\/h|kmh|%|kg|km|miles?|years?|days?|dollars?|m)?(?![a-z])/gi)||[]).map(x=>x.trim()).slice(0,2);
+ if(m[0])banner(m[0].slice(0,10),10,44,"#e0141e");
+ if(m[1])banner(m[1].slice(0,10),W-240,44,"#16c60c");
+}
+let keep=null,speakRun=0;
+function say(text,voice){
+ return new Promise(res=>{
+  const vs=$("vstatus");
+  if(!("speechSynthesis" in window)){vs.textContent="Your browser can't read text aloud. Open the link in Chrome, or upload a voiceover audio file in step 2.";res();return}
+  let started=false,fin=false,w1,w2;
+  const end=()=>{if(!fin){fin=true;clearTimeout(w1);clearTimeout(w2);res()}};
+  const u=new SpeechSynthesisUtterance(text);keep=u;
+  if(voice){u.voice=voice;u.lang=voice.lang}else u.lang=navigator.language||"en-US";
+  u.volume=+$("vol").value;u.rate=+$("rate").value;u.pitch=+$("pitch").value;
+  u.onstart=()=>{started=true;vs.textContent="Speaking…"};
+  u.onend=end;
+  u.onerror=e=>{const c=e&&e.error;if(c&&c!=="canceled"&&c!=="interrupted")vs.textContent="Voice error: "+c+". Try another voice, or open the page in Chrome.";end()};
+  w1=setTimeout(()=>{if(!started)vs.textContent="No sound yet. Check phone volume and that a text-to-speech engine is installed, or open the link in Chrome."},3000);
+  w2=setTimeout(()=>{if(!started)end()},7000);
+  try{speechSynthesis.cancel()}catch(e){}
+  setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){end()}},80);
+ });
+}
+$("play").onclick=async()=>{
+ if(audEl){if(ac&&ac.state==="suspended")ac.resume();audEl.currentTime=0;audEl.play().catch(()=>{});$("vstatus").textContent="Playing your audio…";return}
+ const t=$("vtext").value.trim();
+ if(!t){$("vstatus").textContent="Add script text first.";return}
+ const my=++speakRun;$("vstatus").textContent="Starting…";
+ const parts=t.match(/[^.!?]+[.!?]*/g)||[t];for(let i=0;i<parts.length;i++){if(my!==speakRun)return;$("vprog").textContent="Sentence "+(i+1)+" of "+parts.length;await say(parts[i].trim(),curVoice);$("vbar").style.width=((i+1)/parts.length*100)+"%"}
+ if(my===speakRun&&$("vstatus").textContent==="Speaking…")$("vstatus").textContent="Finished.";
+};
+$("stop").onclick=()=>{speakRun++;if(audEl)audEl.pause();$("vbar").style.width="0";$("vprog").textContent="";try{speechSynthesis.cancel()}catch(e){}$("vstatus").textContent="Stopped."};
+function ln(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+function person(x,gy,sc,c,i,t,talk,pose){
+ const k=c.kind,st=k==="stick",big=(k==="chibi"||k==="anime")?1.35:1;
+ const skin=c.skin[i],cl=c.cloth[i],hair=Array.isArray(c.hair)?c.hair[i]:c.hair;
+ const hr=20*sc*big,legL=52*sc,tor=54*sc,bob=Math.sin(t*3+i)*2*sc;
+ const hip=gy-legL,sh=hip-tor+bob,hy=sh-hr-3*sc;
+ ctx.lineCap="round";ctx.lineJoin="round";
+ const sw=pose==="walk"?Math.sin(t*6+i)*14*sc:4*sc;
+ ctx.strokeStyle=st?c.ink:"#2a2a2a";ctx.lineWidth=(st?4:8)*sc;
+ ln(x-8*sc,hip,x-8*sc+sw,gy);ln(x+8*sc,hip,x+8*sc-sw,gy);
+ if(st){ctx.lineWidth=4*sc;ln(x,sh,x,hip)}
+ else{ctx.fillStyle=cl;ctx.beginPath();ctx.rect(x-17*sc,sh,34*sc,tor+3*sc);ctx.fill();ctx.lineWidth=2*sc;ctx.strokeStyle="#1b1b1b";ctx.stroke()}
+ const a1=pose==="wave"?2.5+Math.sin(t*7)*.35:pose==="point"?1.45:.35+Math.sin(t*2+i)*.08;
+ ctx.strokeStyle=st?c.ink:cl;ctx.lineWidth=(st?4:8)*sc;
+ [[1,a1],[-1,.35+Math.sin(t*2+i+1)*.08]].forEach(([d,a])=>{
+  const sx=x+d*(st?0:15*sc),sy=sh+8*sc,ex=sx+d*Math.sin(a)*40*sc,ey=sy+Math.cos(a)*40*sc;
+  ln(sx,sy,ex,ey);
+  if(!st){ctx.fillStyle=skin;ctx.beginPath();ctx.arc(ex,ey,4.5*sc,0,7);ctx.fill()}
+ });
+ if(st){ctx.strokeStyle=c.ink;ctx.lineWidth=4*sc;ctx.beginPath();ctx.arc(x,hy,hr,0,7);ctx.stroke()}
+ else{
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(x,hy,hr,0,7);ctx.fill();ctx.lineWidth=2*sc;ctx.strokeStyle="#1b1b1b";ctx.stroke();
+  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,hy,hr*1.08,Math.PI,0);ctx.fill();
+  if(k==="anime"){ctx.fillRect(x-hr*1.08,hy,hr*.4,hr*1.2);ctx.fillRect(x+hr*.68,hy,hr*.4,hr*1.2)}
+  if(c.crown){ctx.fillStyle="#ffd54a";ctx.beginPath();ctx.moveTo(x-hr*.7,hy-hr*.9);ctx.lineTo(x-hr*.7,hy-hr*1.6);ctx.lineTo(x-hr*.35,hy-hr*1.2);ctx.lineTo(x,hy-hr*1.7);ctx.lineTo(x+hr*.35,hy-hr*1.2);ctx.lineTo(x+hr*.7,hy-hr*1.6);ctx.lineTo(x+hr*.7,hy-hr*.9);ctx.fill()}
+ }
+ const blink=(t*1.1+i*1.7)%3<.12,ink=st?c.ink:"#111",er=hr*(k==="anime"?.2:.12);
+ ctx.fillStyle=ink;ctx.strokeStyle=ink;ctx.lineWidth=2*sc;
+ [-1,1].forEach(d=>{
+  const ex=x+d*hr*.4,ey=hy+hr*.15;
+  if(blink)ln(ex-er,ey,ex+er,ey);
+  else{ctx.fillStyle=ink;ctx.beginPath();ctx.arc(ex,ey,er,0,7);ctx.fill();
+   if(k==="anime"){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex-er*.3,ey-er*.3,er*.35,0,7);ctx.fill()}}
+ });
+ const my=hy+hr*.52;
+ if(talk){const o=(Math.sin(t*16)+1)/2;ctx.fillStyle="#7a1f1f";ctx.beginPath();ctx.ellipse(x,my,hr*.28,hr*.06+o*hr*.24,0,0,7);ctx.fill();if(st)ctx.stroke()}
+ else{ctx.beginPath();ctx.arc(x,my-hr*.12,hr*.28,.2,Math.PI-.2);ctx.stroke()}
+}
+function drawCast(W,H,gy,t,age,pl){
+ const p=PAL[S.style]||PAL.pov,c=stickOn?Object.assign({},CAST.stick,{ink:(S.style==="stick"||S.style==="action")?"#222":"#f2f2f2"}):(CAST[S.style]||CAST.pov),e=1-Math.pow(1-age,3);
+ bg(W,H,gy,t,p);ctx.globalAlpha=.18;ctx.fillStyle=p[1];ctx.fillRect(0,gy,W,H-gy);
+ ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(W-70,70,28,0,7);ctx.fill();ctx.globalAlpha=1;
+ const tk=cur%2,pose=["wave","idle","point","walk"][cur%4];
+ person(W*.40-(1-e)*W*.22,gy,Math.min(1.1,W/360),c,0,t,pl&&tk===0,S.style==="action"?"walk":tk===0?pose:"idle");
+ person(W*.72+(1-e)*W*.18,gy,Math.min(1.1,W/360),c,1,t,pl&&tk===1,tk===1?pose:"idle");
+ const sn=sc[cur];
+ if(sn){const m=PROPS.find(r=>r[0].test(sn.text.toLowerCase()));if(m){ctx.globalAlpha=1;ctx.font="40px serif";ctx.textAlign="center";ctx.fillText(m[1],W*.66,gy-150+Math.sin(t*3)*6)}}
+ if(S.style==="action"&&pl){ctx.strokeStyle="#ffe600";ctx.lineWidth=4;ctx.lineCap="round";{const ax=W*.73;[-2.3,-1.9,-1.5].forEach(a=>ln(ax+Math.cos(a)*14,95+Math.sin(a)*14,ax+Math.cos(a)*34,95+Math.sin(a)*34))}}
+}
+function loop(){draw();hl();if(playing)requestAnimationFrame(loop)}
+applyFormat();
+function speakChunk(text,run){
+ return new Promise(res=>{
+  const words=text.split(/\s+/).length,rate=+$("rate").value;
+  const fb=setTimeout(res,(words/(1.4*rate)+8)*1000);
+  const done=()=>{clearTimeout(fb);res()};
+  if(!("speechSynthesis" in window)){clearTimeout(fb);setTimeout(res,words/2.5*1000);return}
+  say(text,curVoice).then(done);
+ });
+}
+function startRec(){
+ try{
+  const mt=["video/webm;codecs=vp9,opus","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+  const ext=mt.includes("mp4")?"mp4":"webm",chunks=[],vs=cv.captureStream(30);
+  if(audEl&&audDest)audDest.stream.getAudioTracks().forEach(tr=>vs.addTrack(tr));
+  const r=new MediaRecorder(vs,mt?{mimeType:mt}:undefined);rec=r;
+  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{
+   if(rec===r)rec=null;
+   if(r.discard)return;
+   const blob=new Blob(chunks,{type:mt||"video/webm"});
+   if(blob.size){downloadBlob(blob,"reelforge-preview."+ext);$("vidstatus").textContent="Preview video exported. Note: browser speech synthesis may not be embedded; use an uploaded audio track for recorded audio."}
+   else $("vidstatus").textContent="No video data was recorded.";
+  };
+  r.start();
+ }catch(e){rec=null;$("vidstatus").textContent="Recording is not supported in this browser."}
+}
+function stopVideo(save){
+ runId++;playing=false;if(audEl)audEl.pause();
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ if(rec){if(!save)rec.discard=true;try{rec.stop()}catch(e){rec=null}}
+}
+async function playVideo(record){
+ const text=$("vtext").value.trim();
+ if(!text){$("vidstatus").textContent="Add script text first, in step 1 or step 2.";return}
+ stopVideo(false);
+ sc=scenesFrom(text);chips();const run=++runId;cur=0;playing=true;playStart=performance.now();capIdx=0;capSpeech=!audEl&&"speechSynthesis" in window;
+ if(capSpeech)(async()=>{const tot=capCum[capCum.length-1]||1,total=(DURS[S.dur]?.m||1)*60000;
+  for(let k=0;k<capChunks.length&&run===runId;k++){
+   const wait=playStart+(k?capCum[k-1]:0)/tot*total-performance.now();
+   if(wait>0)await new Promise(r=>setTimeout(r,wait));
+   if(run!==runId)break;capIdx=k;await say(capChunks[k],curVoice)}})();
+ $("vidstatus").textContent=record?"Creating your video file… it downloads by itself when done. Keep this page open.":"Playing…";
+ if(record)startRec();
+ if(audEl){if(ac&&ac.state==="suspended")ac.resume();audEl.currentTime=0;audEl.play().catch(()=>{})}
+ loop();
+ for(let i=0;i<sc.length&&run===runId;i++){
+  cur=i;t0=performance.now();
+  if(audEl) await waitScene(i,run);
+  else{ await waitSceneBySelectedDuration(run);}
+ }
+ if(run===runId){
+  playing=false;draw();
+  const target=(DURS[S.dur]?.m||1);
+  const actual=audEl&&isFinite(audEl.duration)?Math.round(audEl.duration):target*60;
+  $("vidstatus").textContent=record
+   ?(audEl?`Saving your video… Uploaded voiceover length: ${Math.round(actual/60*10)/10} min.`:`Saving your ${target}-minute video…`)
+   :(audEl?`Finished. Video length follows your uploaded voiceover (${Math.round(actual/60*10)/10} min).`:`Finished. Preview ran for ${target} minute(s).`);
+  if(rec)setTimeout(()=>{if(rec)rec.stop()},400)
+ }
+}
+function chips(){
+ const b=$("chips");b.innerHTML="";
+ sc.forEach((x,i)=>{const c=mk("button","chip");c.type="button";c.textContent=i+1;c.title=x.text.slice(0,80);c.onclick=()=>go(i);b.append(c)});
+ const w=sc.reduce((a,x)=>a+x.text.split(/\s+/).length,0),m=w/(150*(+$("rate").value||1));
+ $("vinfo").textContent=sc.length?sc.length+" scenes · video length "+(DURS[S.dur]?.m||1)+" min (narration reads in about "+(m<1?Math.round(m*60)+" sec":m.toFixed(1)+" min")+", spread across the video). Tap a number to jump to that scene.":"Add script text first, in step 1 or step 2.";
+ hl();
+}
+function hl(){document.querySelectorAll("#chips .chip").forEach((c,i)=>c.setAttribute("aria-pressed",String(i===cur)))}
+function prep(){const t=$("vtext").value.trim();if(!t){sc=[];chips();return false}sc=scenesFrom(t);chips();return true}
+function characterContinuity(){
+ const userNotes=($("characterBible")?.value||"").trim();
+ const base="Maintain exact character continuity across every scene: same face, hairstyle, hair texture, skin tone, age, body proportions, clothing, colours and accessories. Do not redesign or randomly change the character between shots.";
+ return (userNotes?("Recurring character reference: "+userNotes+". "):"")+base;
+}
+function buildSceneImageSlots(){
+ if(!prep()){$("vidstatus").textContent="Add your narration or script first.";return}
+ const host=$("sceneImageSlots");host.innerHTML="";sceneImgs=Array(sc.length).fill(null);
+ sc.forEach((scene,i)=>{
+  const card=mk("div","pi"),head=mk("div","row"),title=mk("strong",null,"Scene "+(i+1)),copy=mk("button","sm","Copy image prompt"),upload=mk("input");
+  upload.type="file";upload.accept="image/png,image/jpeg,image/webp";
+  const prompt=(scene.prompt||scene.text)+". "+(STYLES.find(x=>x.id===S.style)?.t||"Clean illustrated scene")+". "+characterContinuity()+" No watermark, no captions.";
+  copy.onclick=()=>copyText(prompt);upload.onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{sceneImgs[i]=im;draw();card.querySelector(".status").textContent="Image ready for scene "+(i+1)};im.onerror=()=>card.querySelector(".status").textContent="Could not load this image.";im.src=URL.createObjectURL(f)};
+  head.append(title,copy);card.append(head,mk("p",null,prompt),upload,mk("div","status", "No image selected yet."));host.append(card);
+ });
+ $("vidstatus").textContent=sc.length+" scene-specific image slots created. Add a matching image to each scene; missing slots use the general image upload if available.";
+}
+function copyText(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>$("vidstatus").textContent="Image prompt copied.").catch(()=>$("vidstatus").textContent=t);else $("vidstatus").textContent=t}
+$("sceneAssets").onclick=buildSceneImageSlots;
+$("copyImagePrompts").onclick=()=>{if(!prep())return;copyText(sc.map((x,i)=>"SCENE "+(i+1)+"\n"+(x.prompt||x.text)+"\n"+(STYLES.find(y=>y.id===S.style)?.t||"")+"\n"+characterContinuity()+"\nNo watermark or unwanted captions.").join("\n\n"))};
+function go(i){
+ if(playing)stopVideo(false);
+ if(!sc.length&&!prep())return;
+ cur=Math.max(0,Math.min(sc.length-1,i));t0=performance.now()-1000;draw();hl();
+ $("vidstatus").textContent="Scene "+(cur+1)+" of "+sc.length+": "+sc[cur].text.slice(0,70);
+}
+$("bld").onclick=()=>{if(playing)stopVideo(false);if(prep())go(0)};
+$("vprev").onclick=()=>go(cur-1);$("vnext").onclick=()=>go(cur+1);
+$("vfs").onclick=()=>{try{(cv.requestFullscreen||cv.webkitRequestFullscreen).call(cv)}catch(e){$("vidstatus").textContent="Full screen is not available here."}};
+$("stickT").onchange=e=>{stickOn=e.target.checked;draw()};
+$("capT").onchange=e=>{capOn=e.target.checked;draw()};
+$("vplay").onclick=()=>playVideo(false);
+$("vrec").onclick=()=>playVideo(true);
+$("vstop").onclick=()=>{stopVideo(false);$("vidstatus").textContent="Stopped."};
+$("dlVid").onclick=()=>{if(!$("vtext").value.trim())$("vtext").value=scriptText;$("vidsec").scrollIntoView({behavior:"smooth"});playVideo(true)};
+$("mkVid").onclick=()=>{if(!$("vtext").value.trim())$("vtext").value=scriptText;$("vidsec").scrollIntoView({behavior:"smooth"});playVideo(false)};
+
+/* history (per-viewer, optional) */
+function getH(){try{return JSON.parse(localStorage.getItem("rf_hist")||"[]")}catch(e){return[]}}
+function saveHist(idea,style){
+ try{const h=getH();h.unshift({idea,style,script:scriptText,prompts:promptsList});localStorage.setItem("rf_hist",JSON.stringify(h.slice(0,8)))}catch(e){}
+ drawH();
+}
+function drawH(){
+ const box=$("hist");box.innerHTML="";const h=getH();
+ if(!h.length){box.textContent="Nothing yet. Your last projects will show up here on this device.";return}
+ h.forEach(x=>{const b=mk("button","sm");b.textContent=x.idea.slice(0,60)+" · "+x.style;
+  b.onclick=()=>{scriptText=x.script;promptsList=x.prompts;$("vtext").value=scriptText;$("result").hidden=false;$("script").textContent=scriptText;$("prompts").innerHTML="";promptsList.forEach(p=>addPrompt(p.n,p.t));$("pcount").textContent=promptsList.length;$("result").scrollIntoView({behavior:"smooth"})};
+  box.append(b)});
+}
+$("clearH").onclick=()=>{try{localStorage.removeItem("rf_hist")}catch(e){}drawH()};
+drawH();
+// Backend settings and project export
+try{$('apiEndpoint').value=localStorage.getItem('rf_endpoint')||RF_GENERATE_URL;$('imageEndpoint').value=localStorage.getItem('rf_image_endpoint')||'';$('videoEndpoint').value=localStorage.getItem('rf_video_endpoint')||'';$('backendStatus').textContent='ReelForge AI backend is pre-connected. Your Anthropic key remains securely stored on Supabase.'}catch(e){$('apiEndpoint').value=RF_GENERATE_URL}
+$('saveEndpoint').onclick=()=>{try{localStorage.setItem('rf_endpoint',$('apiEndpoint').value.trim());localStorage.setItem('rf_video_endpoint',$('videoEndpoint').value.trim());localStorage.setItem('rf_image_endpoint',$('imageEndpoint').value.trim());$('backendStatus').textContent='Service endpoints saved in this browser. Provider keys must remain on your server.'}catch(e){$('backendStatus').textContent='Could not save settings in this browser.'}};
+$('testEndpoint').onclick=async()=>{
+ const u=$('apiEndpoint').value.trim()||RF_GENERATE_URL;if(!u){$('backendStatus').textContent='AI backend endpoint is missing.';return}
+ $('backendStatus').textContent='Testing the connected ReelForge generation endpoint…';
+ try{
+  const r=await fetch(u,{method:'POST',headers:rfAuthHeaders(),body:JSON.stringify({topic:'A short test about discovering a hidden room',idea:'A short test about discovering a hidden room',target:'video',durationMinutes:1,duration:1,sceneCount:3,style:'Cinematic 2D motion graphics',visualStyle:'2D POV explainer',stylePrompt:'First-person point of view, consistent visual style',format:$('format').value,aspectRatio:$('format').value,test:true})});
+  const body=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error('HTTP '+r.status+(body.error?': '+body.error:''));
+  if(typeof body.script!=='string'||!Array.isArray(body.scenes))throw new Error('Endpoint did not return script and scenes in the required format.');
+  $('backendStatus').textContent='ReelForge backend test passed. It returned a script and '+body.scenes.length+' scene prompts.';
+ }catch(e){$('backendStatus').textContent='Claude endpoint test failed: '+e.message+'. Check server availability, browser CORS and the POST contract.'}
+};
+$('realPOV').onclick=generateRealPOV;
+async function generateRealPOV(){
+ const endpoint=$('videoEndpoint').value.trim();
+ if(!endpoint){$('backendStatus').textContent='Add your video-render server URL in Studio Settings first.';$('settings').scrollIntoView({behavior:'smooth'});return}
+ if(!promptsList.length){$('vidstatus').textContent='Generate your script and scene prompts first.';return}
+ const form=new FormData();
+ form.append('script',$('vtext').value.trim()||scriptText);
+ form.append('scenes',JSON.stringify(promptsList.map(scene=>({...scene,characterContinuity:characterContinuity(),visualStylePrompt:STYLES.find(x=>x.id===S.style)?.t||''}))));
+ form.append('characterContinuity',characterContinuity());
+ form.append('format',$('format').value);
+ form.append('visualStyle',STYLES.find(x=>x.id===S.style)?.n||S.style);
+ form.append('visualStylePrompt',STYLES.find(x=>x.id===S.style)?.t||'');
+ form.append('presenterMode','small recurring suited guide character appears when useful, not forced into every scene; main story is acted out by topic-specific animated characters and objects');
+ form.append('compositionGuide','cinematic minimalist 2D motion graphics; black/charcoal stage, subtle red grid specks, overhead spotlights, thin white stage lines, white vector outlines, red and teal accents, topic-specific animated figures and objects, infographic panels, smooth camera movement and transitions; vertical 9:16 canvas');
+ form.append('pov','true');
+ if(voiceoverFile)form.append('voiceover',voiceoverFile,voiceoverFile.name);
+ const btn=$('realPOV'),status=$('vidstatus');btn.disabled=true;
+ status.textContent='Uploading '+promptsList.length+' scenes'+(voiceoverFile?' and your voiceover':'')+' to your video-render server…';
+ try{
+  const response=await fetch(endpoint,{method:'POST',body:form});
+  const type=response.headers.get('content-type')||'';
+  if(!response.ok){const msg=type.includes('json')?(await response.json().catch(()=>({}))).error:await response.text().catch(()=>'');throw new Error('Video server returned HTTP '+response.status+(msg?': '+String(msg).slice(0,240):''))}
+  if(type.startsWith('video/')){const blob=await response.blob();if(!blob.size)throw new Error('The server returned an empty video file.');downloadBlob(blob,'reelforge-ai-pov-video.'+(type.includes('mp4')?'mp4':'webm'));status.textContent='Your AI video was received. The download has started.';return}
+  const data=await response.json();
+  if(data.videoUrl){await downloadGeneratedVideo(data.videoUrl,data.filename||'reelforge-ai-pov-video.mp4',status);return}
+  if(data.jobId&&data.statusUrl){status.textContent='Render job accepted. Waiting for the video provider…';const result=await pollRenderJob(data.statusUrl,data.jobId,status);if(!result.videoUrl)throw new Error('Render finished without a videoUrl.');await downloadGeneratedVideo(result.videoUrl,result.filename||'reelforge-ai-pov-video.mp4',status);return}
+  throw new Error('Unexpected response. Return a video file, { videoUrl }, or { jobId, statusUrl }.');
+ }catch(err){status.textContent='Optional server render failed: '+err.message+'. Check the server URL, CORS, provider setup and server logs.'}
+ finally{btn.disabled=false}
+}
+async function pollRenderJob(statusUrl,jobId,statusEl){
+ const u0=new URL(statusUrl,location.href);
+ if(u0.protocol!=='https:'&&u0.hostname!=='localhost')throw new Error('Render status URL must use HTTPS.');
+ for(let attempt=0;attempt<120;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,5000));
+  const u=new URL(u0.href);if(!u.searchParams.has('jobId'))u.searchParams.set('jobId',jobId);
+  const r=await fetch(u.href,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('Render status check returned HTTP '+r.status);
+  const d=await r.json(),state=String(d.status||'').toLowerCase();
+  statusEl.textContent='AI video render: '+(d.progress!=null?d.progress+'% · ':'')+(d.message||state||'processing')+' ('+(attempt+1)+'/120)';
+  if(d.videoUrl||['completed','complete','succeeded'].includes(state))return d;
+  if(['failed','error'].includes(state))throw new Error(d.error||d.message||'The video provider reported a failed render.');
+ }
+ throw new Error('The render is taking longer than 10 minutes. Check the job status on your server.');
+}
+async function downloadGeneratedVideo(url,filename,statusEl){
+ const videoUrl=new URL(url,location.href);
+ if(videoUrl.protocol!=='https:'&&videoUrl.hostname!=='localhost')throw new Error('The returned video URL must use HTTPS.');
+ statusEl.textContent='Video render complete. Downloading your video…';
+ try{
+  const r=await fetch(videoUrl.href);if(!r.ok)throw new Error('Video download returned HTTP '+r.status);
+  const blob=await r.blob();if(!blob.size)throw new Error('The server returned an empty video file.');
+  downloadBlob(blob,filename||'reelforge-ai-pov-video.mp4');statusEl.textContent='Your AI-generated video is ready. The download has started.';
+ }catch(e){
+  const a=mk('a');a.href=videoUrl.href;a.target='_blank';a.rel='noopener';a.textContent='Open video download link';
+  statusEl.textContent='The video is ready, but direct download is blocked by the video host. Use this link: ';statusEl.appendChild(a);
+ }
+}
+
+$('exportProject').onclick=()=>{
+ const project={app:'ReelForge Studio',version:4,createdAt:new Date().toISOString(),idea:$('idea').value,format:$('format').value,settings:S,visualStyle:STYLES.find(x=>x.id===S.style)?.n||S.style,visualStylePrompt:STYLES.find(x=>x.id===S.style)?.t||'',script:scriptText,scenes:promptsList,voiceoverText:$('vtext').value,characterContinuity:$('characterBible')?.value||'',voiceoverFileName:voiceoverFile?.name||null};
+ saveText('reelforge-project.json',JSON.stringify(project,null,2),'application/json');
+};
+
+
+// Local autosave stores text and project settings on this device, not uploaded media or API keys.
+let rfAutosaveTimer=null;
+function saveLocalDraft(){
+ try{
+  const draft={idea:$("idea").value,format:$("format").value,voiceoverText:$("vtext").value,
+   characterContinuity:$("characterBible").value,script:scriptText,scenes:promptsList,settings:S};
+  localStorage.setItem("rf_autosave_v1",JSON.stringify(draft));
+ }catch(e){}
+}
+function scheduleLocalDraftSave(){
+ clearTimeout(rfAutosaveTimer);rfAutosaveTimer=setTimeout(saveLocalDraft,700);
+}
+["idea","format","vtext","characterBible"].forEach(id=>$(id)?.addEventListener("input",scheduleLocalDraftSave));
+try{
+ const draft=JSON.parse(localStorage.getItem("rf_autosave_v1")||"null");
+ if(draft&&draft.idea){
+  $("idea").value=draft.idea;$("format").value=draft.format||"16:9";applySettings(draft.settings);applyFormat();
+  $("vtext").value=draft.voiceoverText||"";$("characterBible").value=draft.characterContinuity||"";
+  if(draft.script){scriptText=draft.script;promptsList=Array.isArray(draft.scenes)?draft.scenes:[];$("result").hidden=false;$("script").textContent=scriptText;$("prompts").innerHTML="";promptsList.forEach(p=>addPrompt(p.n||p.number,p.t||p.prompt));$("pcount").textContent=promptsList.length;}
+ }
+}catch(e){}
+
+function applySettings(o){
+ if(!o||typeof o!=="object")return;
+ if(TARGETS.some(x=>x.id===o.target))S.target=o.target;
+ if(Number.isInteger(o.dur)&&DURS[o.dur])S.dur=o.dur;
+ if(STYLES.some(x=>x.id===o.style))S.style=o.style;
+ paint();
+}
+function showPackage(script,scenes){
+ scriptText=script||"";
+ promptsList=(Array.isArray(scenes)?scenes:[]).map((p,i)=>({n:Number(p.n??p.number)||i+1,t:String(p.t??p.prompt??"").trim()})).filter(p=>p.t);
+ $("script").textContent=scriptText;$("prompts").innerHTML="";promptsList.forEach(p=>addPrompt(p.n,p.t));
+ $("pcount").textContent=promptsList.length;$("result").hidden=!scriptText&&!promptsList.length;
+}
+function loadImg(src,cors){return new Promise((res,rej)=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>res(im);im.onerror=()=>rej(new Error("image failed to load"));im.src=src})}
+function slotStatus(i,t){const c=$("sceneImageSlots").children[i],s=c&&c.querySelector(".status");if(s)s.textContent=t}
+function imagePromptFor(x){const st=STYLES.find(y=>y.id===S.style);return (x.prompt||x.text)+". "+(st?st.t:"")+". "+characterContinuity()+" No watermark, no captions."}
+
+$("importProjectFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d||d.app!=="ReelForge Studio")throw new Error("this is not a ReelForge project file.");
+  $("idea").value=d.idea||"";$("format").value=["16:9","9:16","1:1"].includes(d.format)?d.format:"16:9";
+  $("vtext").value=d.voiceoverText||"";$("characterBible").value=d.characterContinuity||"";
+  applySettings(d.settings);applyFormat();showPackage(d.script,d.scenes);
+  sc=[];sceneImgs=[];$("sceneImageSlots").innerHTML="";chips();saveLocalDraft();
+  $("vidstatus").textContent="Project opened."+(d.voiceoverFileName?" Re-upload your voiceover ("+d.voiceoverFileName+"); audio files are not stored in project files.":"");
+ }catch(err){$("vidstatus").textContent="Could not open project: "+err.message}
+ e.target.value="";
+};
+
+$("batchSceneImages").onclick=async()=>{
+ const files=[...$("imgs").files],st=$("vidstatus");
+ if(!files.length){st.textContent="Choose your scene images in the upload field above first.";return}
+ if(!prep()){st.textContent="Add your narration or script first.";return}
+ sceneImgs=Array(sc.length).fill(null);let ok=0;
+ for(let i=0;i<Math.min(files.length,sc.length);i++){
+  try{sceneImgs[i]=await loadImg(URL.createObjectURL(files[i]));ok++;slotStatus(i,"Image ready for scene "+(i+1))}catch(e){slotStatus(i,"Could not open "+files[i].name)}
+ }
+ draw();
+ st.textContent=ok+" image(s) assigned to scenes in order."+(files.length>sc.length?" "+(files.length-sc.length)+" extra file(s) ignored.":"")+(files.length<sc.length?" Remaining scenes use your general upload or the animated cast.":"");
+};
+
+$("generateSceneImages").onclick=async()=>{
+ const ep=$("imageEndpoint").value.trim(),st=$("vidstatus"),btn=$("generateSceneImages");
+ if(!ep){st.textContent="Add your image-generation endpoint in the settings section first.";$("settings").scrollIntoView({behavior:"smooth"});return}
+ if(!prep()){st.textContent="Add your narration or script first.";return}
+ const style=STYLES.find(x=>x.id===S.style),scenes=sc.map((x,i)=>({number:i+1,prompt:imagePromptFor(x)}));
+ btn.disabled=true;st.textContent="Requesting "+scenes.length+" scene images from your server…";
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),300000);
+ try{
+  const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenes,format:$("format").value,visualStyle:style?style.n:S.style,characterContinuity:characterContinuity()}),signal:ctl.signal});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json(),list=d.images||d.imageUrls;
+  if(!Array.isArray(list)||!list.length)throw new Error("expected { images: [url, ...] }");
+  sceneImgs=Array(sc.length).fill(null);let ok=0;
+  for(let i=0;i<Math.min(list.length,sc.length);i++){
+   const it=list[i],u=typeof it==="string"?it:(it&&(it.url||it.image||it.imageUrl));if(!u)continue;
+   try{sceneImgs[i]=await loadImg(u,!/^data:/.test(u));ok++;slotStatus(i,"Image ready for scene "+(i+1))}catch(e){slotStatus(i,"Image failed to load (check CORS on the image host).")}
+  }
+  draw();st.textContent=ok+" of "+sc.length+" scene images loaded."
+ }catch(e){st.textContent="Image generation failed: "+(e.name==="AbortError"?"timed out after 5 minutes":e.message)+". Check the endpoint, CORS and server logs."}
+ finally{clearTimeout(to);btn.disabled=false}
+};
+
+$("downloadPromptPack").onclick=()=>{
+ if(!prep()&&!promptsList.length){$("vidstatus").textContent="Create a plan or add script text first.";return}
+ const style=STYLES.find(x=>x.id===S.style),out=["REELFORGE PROMPT PACK","","VISUAL STYLE: "+(style?style.n:S.style),style?style.t:"","","CHARACTER CONTINUITY",characterContinuity(),"","SCRIPT","",$("vtext").value.trim()||scriptText];
+ if(promptsList.length)out.push("","SCENE PROMPTS","",...promptsList.map(p=>p.n+". "+p.t));
+ if(sc.length)out.push("","IMAGE PROMPTS (one per narration scene)","",...sc.map((x,i)=>"SCENE "+(i+1)+"\n"+imagePromptFor(x)+"\n"));
+ saveText("reelforge-prompt-pack.txt",out.join("\n"));
+};
+</script>
+</body>
+</html>
