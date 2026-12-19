@@ -342,7 +342,7 @@ function createFreeDraft(){
  const d=DURS[S.dur],st=STYLES.find(x=>x.id===S.style),beats=[
   'Open with a strong question or surprising introduction','Explain what the topic means in simple language','Give the background the viewer needs to understand it','Introduce the main people, places, tools or ideas involved','Show how the central process or event works, step by step','Explain an important detail that is easy to overlook','Give a clear example connected to the topic','Explain the result, impact or lesson','Summarise the most important points','Close with a memorable final takeaway'
  ];
- const script='EDITABLE FREE-MODE SCRIPT DRAFT\\nTopic: '+idea+'\\nTarget length: '+d.m+' minute(s)\\n\\nOpening: Today we are looking at '+idea+'. By the end, you will understand the main idea, how it works, and why it matters.\\n\\n'+beats.map((b,i)=>'Section '+(i+1)+': '+b+'. Add verified details, examples and transitions about '+idea+' here.').join('\\n\\n')+'\\n\\nClosing: That is the key idea behind '+idea+'. Keep the main lesson in mind and use the details from this video to understand the topic more clearly.';
+ const script='EDITABLE FREE-MODE SCRIPT DRAFT\nTopic: '+idea+'\nTarget length: '+d.m+' minute(s)\n\nOpening: Today we are looking at '+idea+'. By the end, you will understand the main idea, how it works, and why it matters.\n\n'+beats.map((b,i)=>'Section '+(i+1)+': '+b+'. Add verified details, examples and transitions about '+idea+' here.').join('\n\n')+'\n\nClosing: That is the key idea behind '+idea+'. Keep the main lesson in mind and use the details from this video to understand the topic more clearly.';
  const scenes=Array.from({length:d.c},(_,i)=>{const beat=beats[i%beats.length];return {n:i+1,t:'Scene '+(i+1)+': '+beat+' about '+idea+'. Show a specific visual example, person, object, location, interface or diagram that directly illustrates this narration beat. '+(st?st.n+'. ':'')+'Use a clear camera composition, purposeful movement and a short readable caption. Do not add unrelated visuals or invented factual details.'}});
  scriptText=script;promptsList=scenes;$("script").textContent=script;$("vtext").value=script;$("prompts").innerHTML='';scenes.forEach(p=>addPrompt(p.n,p.t));$("pcount").textContent=scenes.length;$("result").hidden=false;
  setStatus('Free editable draft created: '+scenes.length+' scene prompts. Add accurate facts and examples before publishing.');$("backendStatus").textContent='Free local draft mode is ready. This draft was created in your browser, not by Claude AI.';saveHist(idea,st?st.n:S.style);saveLocalDraft();$("result").scrollIntoView({behavior:'smooth'});
@@ -392,7 +392,8 @@ function drawVoices(){
 }
 $("maleVoice").onclick=()=>{
  maleVoiceMode=true;alexSelected=false;voiceoverFile=null;
- const likelyMale=voices.find(v=>/\\b(david|daniel|alex|guy|george|james|thomas|tom|fred|ralph|male|mark|aaron|oliver)\\b/i.test(v.name));
+ const maleHints=["david","daniel","alex","guy","george","james","thomas","tom","fred","ralph","male","mark","aaron","oliver"];
+ const likelyMale=voices.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)));
  if(likelyMale){curVoice=likelyMale;cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===likelyMale)))}else{curVoice=null;cards.forEach(([c])=>c.setAttribute("aria-pressed","false"))}
  $('pitch').value='0.8';lab();$('vstatus').textContent='Male voice style selected. Using an available lower-pitched device voice; the exact voice depends on voices installed on your phone.';
 };
