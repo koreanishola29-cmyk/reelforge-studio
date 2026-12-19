@@ -85,7 +85,8 @@ input[type=search]{width:100%;background:var(--bg);color:var(--tx);border:1px so
  <label class="l" for="format">Output format</label>
  <select id="format"><option value="16:9">YouTube landscape · 16:9</option><option value="9:16" selected>TikTok / Shorts · 9:16</option><option value="1:1">Square · 1:1</option></select>
 
- <button class="btn" id="go">Create my video plan ✦</button>
+ <button class="btn" id="go">Generate with Claude AI ✦</button>
+ <button class="sm" id="freeDraft" style="width:100%;margin-top:8px;padding:12px">Create free editable script + scene plan</button>
  <p class="note">Free mode works without API keys: create an editable script and scene plan, use your browser voice or upload narration, then assemble an animated preview and download it. Local drafts are not Claude-generated scripts or photoreal AI footage.</p>
  <div class="status" id="status" role="status"></div>
 </section>
@@ -114,6 +115,7 @@ input[type=search]{width:100%;background:var(--bg);color:var(--tx);border:1px so
  <input type="search" id="vq" placeholder="Search voices by name or language">
  <div id="voices" class="vlist"></div>
  <button class="sm" id="allV">Show all voices</button>
+ <button class="sm" id="maleVoice">Male voice style · lower pitch</button>
  <button class="sm" id="refV">Refresh voices</button>
  <label class="l">Loudness <span class="val" id="vv">1.0x</span></label>
  <input type="range" id="vol" min="0.2" max="1" step="0.05" value="1">
@@ -259,14 +261,18 @@ const RF_GENERATE_URL='https://vkumvpbdsvosomdmomow.supabase.co/functions/v1/ree
 function rfAuthHeaders(){return {'Content-Type':'application/json','apikey':RF_SUPABASE_ANON,'Authorization':'Bearer '+RF_SUPABASE_ANON};}
 function saveText(filename,text,mime='text/plain;charset=utf-8'){downloadBlob(new Blob([text],{type:mime}),filename)}
 async function requestBackend(payload){
- const endpoint=$('apiEndpoint').value.trim();if(!endpoint)return null;
+ const endpoint=$('apiEndpoint').value.trim()||RF_GENERATE_URL;
  let response;
  // Avoid AbortSignal here: embedded browser fetch bridges may try to postMessage it,
  // but AbortSignal is not cloneable in some sandboxed previews.
  try{response=await fetch(endpoint,{method:'POST',headers:rfAuthHeaders(),body:JSON.stringify(payload)})}
  catch(e){throw new Error(e&&e.message?e.message:'Network request failed')}
- if(!response.ok)throw new Error('Backend returned HTTP '+response.status);
- const data=await response.json();
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){
+  const detail=String(data.details||data.error||'No error details returned.');
+  if(response.status===402||/credit balance is too low|purchase credits|plans & billing/i.test(detail))throw new Error('Anthropic API credits are exhausted. The Supabase connection is working, but Claude cannot generate until credits are added to the Anthropic account. You can still use the free editable draft button.');
+  throw new Error('Backend returned HTTP '+response.status+(detail?': '+detail:''));
+ }
  if(typeof data.script!=='string'||!Array.isArray(data.scenes))throw new Error('Invalid response. Expected { script, scenes }.');
  if(data.scenes.some(x=>typeof x!=='string'&&(!x||typeof (x.prompt||x.video_prompt||x.image_prompt)!=='string')))throw new Error('Invalid scene format. Each scene must contain a prompt, video_prompt or image_prompt.');
  data.scenes=data.scenes.map((x,i)=>typeof x==='string'?x:{...x,number:x.number||x.scene_number||i+1,prompt:x.prompt||x.video_prompt||x.image_prompt});
@@ -275,13 +281,8 @@ async function requestBackend(payload){
 async function generate(){
  if(busy)return;
  const idea=$('idea').value.trim();if(!idea){setStatus('Please type your video idea first.',true);return}
- const endpoint=$('apiEndpoint').value.trim();
- if(!endpoint){
-  setStatus('Real AI generation is not connected. Add your AI backend URL in Studio Settings first.',true);
-  $('backendStatus').textContent='No AI backend connected. ReelForge will not create fake generic scenes.';
-  $('settings').scrollIntoView({behavior:'smooth',block:'start'});
-  return;
- }
+ const endpoint=$('apiEndpoint').value.trim()||RF_GENERATE_URL;
+ $('apiEndpoint').value=endpoint;
  busy=true;$('go').disabled=true;$('result').hidden=false;$('script').textContent='';$('prompts').innerHTML='';promptsList=[];$('pcount').textContent='0';
  const d=DURS[S.dur],st=STYLES.find(x=>x.id===S.style),total=d.c;
  const payload={
@@ -320,7 +321,7 @@ async function generate(){
  }catch(e){
   $('result').hidden=true;
   setStatus('Generation failed: '+e.message,true);
-  $('backendStatus').textContent='AI generation failed or returned incomplete scenes. Check your backend response, output-token limit and server logs.';
+  $('backendStatus').textContent=e.message.includes('credits are exhausted')?'Supabase is connected. Anthropic credits are currently insufficient; free local drafts remain available.':'AI generation failed: '+e.message;
  }
  finally{busy=false;$('go').disabled=false}
 }
@@ -336,6 +337,17 @@ async function copy(t,btn){
  if(btn){const o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent=ok?"Copied ✓":"Copy failed";setTimeout(()=>btn.textContent=o,1200)}
 }
 $("go").onclick=generate;
+function createFreeDraft(){
+ const idea=$("idea").value.trim();if(!idea){setStatus('Please type your video idea first.',true);return}
+ const d=DURS[S.dur],st=STYLES.find(x=>x.id===S.style),beats=[
+  'Open with a strong question or surprising introduction','Explain what the topic means in simple language','Give the background the viewer needs to understand it','Introduce the main people, places, tools or ideas involved','Show how the central process or event works, step by step','Explain an important detail that is easy to overlook','Give a clear example connected to the topic','Explain the result, impact or lesson','Summarise the most important points','Close with a memorable final takeaway'
+ ];
+ const script='EDITABLE FREE-MODE SCRIPT DRAFT\\nTopic: '+idea+'\\nTarget length: '+d.m+' minute(s)\\n\\nOpening: Today we are looking at '+idea+'. By the end, you will understand the main idea, how it works, and why it matters.\\n\\n'+beats.map((b,i)=>'Section '+(i+1)+': '+b+'. Add verified details, examples and transitions about '+idea+' here.').join('\\n\\n')+'\\n\\nClosing: That is the key idea behind '+idea+'. Keep the main lesson in mind and use the details from this video to understand the topic more clearly.';
+ const scenes=Array.from({length:d.c},(_,i)=>{const beat=beats[i%beats.length];return {n:i+1,t:'Scene '+(i+1)+': '+beat+' about '+idea+'. Show a specific visual example, person, object, location, interface or diagram that directly illustrates this narration beat. '+(st?st.n+'. ':'')+'Use a clear camera composition, purposeful movement and a short readable caption. Do not add unrelated visuals or invented factual details.'}});
+ scriptText=script;promptsList=scenes;$("script").textContent=script;$("vtext").value=script;$("prompts").innerHTML='';scenes.forEach(p=>addPrompt(p.n,p.t));$("pcount").textContent=scenes.length;$("result").hidden=false;
+ setStatus('Free editable draft created: '+scenes.length+' scene prompts. Add accurate facts and examples before publishing.');$("backendStatus").textContent='Free local draft mode is ready. This draft was created in your browser, not by Claude AI.';saveHist(idea,st?st.n:S.style);saveLocalDraft();$("result").scrollIntoView({behavior:'smooth'});
+}
+$("freeDraft").onclick=createFreeDraft;
 $("cpScript").onclick=e=>copy(scriptText,e.target);
 $("cpPrompts").onclick=e=>copy(promptsList.map(p=>p.n+". "+p.t).join("\n"),e.target);
 $("toVoice").onclick=()=>{$("vtext").value=scriptText;$("vtext").scrollIntoView({behavior:"smooth",block:"center"})};
@@ -346,12 +358,12 @@ $("dlAll").onclick=()=>{
 
 /* voiceover */
 let voices=[];
-let curVoice=null,showAll=false,cards=[];
+let curVoice=null,showAll=false,cards=[],maleVoiceMode=false;
 function loadVoices(){
  if(!("speechSynthesis" in window)){$("vstatus").textContent="Your browser cannot read text aloud.";return}
  voices=speechSynthesis.getVoices();drawVoices();
 }
-function pick(v,auto){curVoice=v;alexSelected=false;if(!auto){try{localStorage.setItem("rf_voice",v?v.name:"")}catch(e){}}cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===v)))}
+function pick(v,auto){curVoice=v;alexSelected=false;maleVoiceMode=false;if(!auto){try{localStorage.setItem("rf_voice",v?v.name:"")}catch(e){}}cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===v)))}
 function drawVoices(){
  if(!curVoice){try{const n=localStorage.getItem("rf_voice");if(n)curVoice=voices.find(v=>v.name===n)||null}catch(e){}}
  const box=$("voices");box.innerHTML="";cards=[];
@@ -378,6 +390,12 @@ function drawVoices(){
  });
  if(curVoice)curVoice=voices.find(v=>v.name===curVoice.name&&v.lang===curVoice.lang)||null;pick(curVoice,true);
 }
+$("maleVoice").onclick=()=>{
+ maleVoiceMode=true;alexSelected=false;voiceoverFile=null;
+ const likelyMale=voices.find(v=>/\\b(david|daniel|alex|guy|george|james|thomas|tom|fred|ralph|male|mark|aaron|oliver)\\b/i.test(v.name));
+ if(likelyMale){curVoice=likelyMale;cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===likelyMale)))}else{curVoice=null;cards.forEach(([c])=>c.setAttribute("aria-pressed","false'))}
+ $('pitch').value='0.8';lab();$('vstatus').textContent='Male voice style selected. Using an available lower-pitched device voice; the exact voice depends on voices installed on your phone.';
+};
 $("refV").onclick=loadVoices;
 $("vq").oninput=drawVoices;
 $("allV").onclick=()=>{showAll=!showAll;$("allV").textContent=showAll?"Show English only":"Show all voices";drawVoices()};
@@ -545,7 +563,7 @@ function say(text,voice){
   const end=()=>{if(!fin){fin=true;clearTimeout(w1);clearTimeout(w2);res()}};
   const u=new SpeechSynthesisUtterance(text);keep=u;
   if(voice){u.voice=voice;u.lang=voice.lang}else u.lang=navigator.language||"en-US";
-  u.volume=+$("vol").value;u.rate=+$("rate").value;u.pitch=+$("pitch").value;
+  u.volume=+$("vol").value;u.rate=+$("rate").value;u.pitch=maleVoiceMode?Math.min(+$("pitch").value,0.85):+$("pitch").value;
   u.onstart=()=>{started=true;vs.textContent="Speaking…"};
   u.onend=end;
   u.onerror=e=>{const c=e&&e.error;if(c&&c!=="canceled"&&c!=="interrupted")vs.textContent="Voice error: "+c+". Try another voice, or open the page in Chrome.";end()};
@@ -738,7 +756,7 @@ function drawH(){
 $("clearH").onclick=()=>{try{localStorage.removeItem("rf_hist")}catch(e){}drawH()};
 drawH();
 // Backend settings and project export
-try{$('apiEndpoint').value=localStorage.getItem('rf_endpoint')||RF_GENERATE_URL;$('imageEndpoint').value=localStorage.getItem('rf_image_endpoint')||'';$('videoEndpoint').value=localStorage.getItem('rf_video_endpoint')||'';$('backendStatus').textContent='ReelForge AI backend is pre-connected. Your Anthropic key remains securely stored on Supabase.'}catch(e){$('apiEndpoint').value=RF_GENERATE_URL}
+try{$('apiEndpoint').value=localStorage.getItem('rf_endpoint')||RF_GENERATE_URL;$('imageEndpoint').value=localStorage.getItem('rf_image_endpoint')||'';$('videoEndpoint').value=localStorage.getItem('rf_video_endpoint')||'';$('backendStatus').textContent='Supabase AI endpoint is configured. Claude generation requires available Anthropic API credits; free local drafts work without credits.'}catch(e){$('apiEndpoint').value=RF_GENERATE_URL}
 $('saveEndpoint').onclick=()=>{try{localStorage.setItem('rf_endpoint',$('apiEndpoint').value.trim());localStorage.setItem('rf_video_endpoint',$('videoEndpoint').value.trim());localStorage.setItem('rf_image_endpoint',$('imageEndpoint').value.trim());$('backendStatus').textContent='Service endpoints saved in this browser. Provider keys must remain on your server.'}catch(e){$('backendStatus').textContent='Could not save settings in this browser.'}};
 $('testEndpoint').onclick=async()=>{
  const u=$('apiEndpoint').value.trim()||RF_GENERATE_URL;if(!u){$('backendStatus').textContent='AI backend endpoint is missing.';return}
