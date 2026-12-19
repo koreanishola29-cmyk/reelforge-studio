@@ -393,7 +393,7 @@ function drawVoices(){
 $("maleVoice").onclick=()=>{
  maleVoiceMode=true;alexSelected=false;voiceoverFile=null;
  const likelyMale=voices.find(v=>/\\b(david|daniel|alex|guy|george|james|thomas|tom|fred|ralph|male|mark|aaron|oliver)\\b/i.test(v.name));
- if(likelyMale){curVoice=likelyMale;cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===likelyMale)))}else{curVoice=null;cards.forEach(([c])=>c.setAttribute("aria-pressed","false'))}
+ if(likelyMale){curVoice=likelyMale;cards.forEach(([c,x])=>c.setAttribute("aria-pressed",String(x===likelyMale)))}else{curVoice=null;cards.forEach(([c])=>c.setAttribute("aria-pressed","false"))}
  $('pitch').value='0.8';lab();$('vstatus').textContent='Male voice style selected. Using an available lower-pitched device voice; the exact voice depends on voices installed on your phone.';
 };
 $("refV").onclick=loadVoices;
